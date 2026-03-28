@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id            Int      @id @default(autoincrement())
+  login_id      String   @unique
+  name          String
+  description   String   @default("")
+  profile_photo_url String? @default("")
+  email         String?  @default("")
+  phone         String?  @default("")
+  branch        String?  @default("")
+  year          String?  @default("")
+  college       String?  @default("")
+  skills        String[] @default([])
+  bio           String?  @default("")
+  social_links  String?  @default("")
+  password_hash String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Leader {
+  id            Int      @id @default(autoincrement())
+  login_id      String   @unique
+  name          String
+  description   String   @default("")
+  team_role     String   @default("General")
+  profile_photo_url String? @default("")
+  email         String?  @default("")
+  phone         String?  @default("")
+  branch        String?  @default("")
+  year          String?  @default("")
+  college       String?  @default("")
+  skills        String[] @default([])
+  bio           String?  @default("")
+  social_links  String?  @default("")
+  password_hash String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("leaders")
+}
+
+model Member {
+  id            Int      @id @default(autoincrement())
+  login_id      String   @unique
+  name          String
+  description   String   @default("")
+  team_role     String   @default("General")
+  profile_photo_url String? @default("")
+  email         String?  @default("")
+  phone         String?  @default("")
+  branch        String?  @default("")
+  year          String?  @default("")
+  college       String?  @default("")
+  skills        String[] @default([])
+  bio           String?  @default("")
+  social_links  String?  @default("")
+  password_hash String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  event_registrations    EventRegistration[]
+  workshop_registrations WorkshopRegistration[]
+  assigned_tasks          Task[] @relation("AssignedTasks")
+
+  @@map("members")
+}
+
+model Event {
+  id                Int      @id @default(autoincrement())
+  title             String
+  description       String
+  start_date        DateTime
+  end_date          DateTime?
+  location          String?
+  registration_link String?
+  image_url         String?
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  registrations EventRegistration[]
+
+  @@map("events")
+}
+
+model Workshop {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  date        DateTime
+  level       String?
+  location    String?
+  image_url   String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  registrations WorkshopRegistration[]
+
+  @@map("workshops")
+}
+
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  role        String
+  skills      String[]
+  photo_url   String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("team_members")
+}
+
+model Announcement {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("announcements")
+}
+
+model Resource {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  link        String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("resources")
+}
+
+model Gallery {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  image_url   String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("gallery")
+}
+
+model ContactMessage {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String
+  message    String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("contact_messages")
+}
+
+model Task {
+  id                 Int      @id @default(autoincrement())
+  title              String
+  description        String
+  status             String   @default("pending")
+  due_date           DateTime?
+  assigned_member_id Int
+  created_by_role    String
+  created_by_id      Int
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  assigned_member Member @relation("AssignedTasks", fields: [assigned_member_id], references: [id])
+
+  @@map("tasks")
+}
+
+model EventRegistration {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  event_id    Int
+  member_id   Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  event  Event  @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  member Member @relation(fields: [member_id], references: [id], onDelete: Cascade)
+
+  @@map("event_registrations")
+}
+
+model WorkshopRegistration {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  workshop_id Int
+  member_id   Int
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  workshop Workshop @relation(fields: [workshop_id], references: [id], onDelete: Cascade)
+  member   Member   @relation(fields: [member_id], references: [id], onDelete: Cascade)
+
+  @@map("workshop_registrations")
+}
